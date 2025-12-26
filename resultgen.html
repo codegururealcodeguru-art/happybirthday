@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Result Generator</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-auto;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+
+        .app-title {
+            text-align: center;
+            color: #333;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #667eea;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .section-icon {
+            font-size: 24px;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .subject-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .subject-row:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .subject-icon {
+            font-size: 32px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .subject-content {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .subject-label {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .marks-input {
+            width: 120px;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .marks-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .generate-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .button-icon {
+            font-size: 24px;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-button:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .status-pass {
+            color: #10b981;
+        }
+
+        .status-fail {
+            color: #ef4444;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 25px;
+            }
+
+            .subject-row {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .marks-input {
+                width: 100%;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <h1 class="app-title" id="mainTitle">Student Result Generator</h1>
+   <form id="resultForm"><!-- Student Information Section -->
+    <div class="form-section">
+     <div class="section-heading"><span class="section-icon">👤</span> <span id="studentInfoHeading">Student Information</span>
+     </div>
+     <div class="form-group"><label for="studentName" class="form-label">Student Name</label> <input type="text" id="studentName" class="form-input" required>
+     </div>
+     <div class="form-group"><label for="rollNumber" class="form-label">Roll Number</label> <input type="text" id="rollNumber" class="form-input" required>
+     </div>
+    </div><!-- Subjects Section -->
+    <div class="form-section">
+     <div class="section-heading"><span class="section-icon">📚</span> <span id="subjectsHeading">Subject Marks (Out of 100)</span>
+     </div>
+     <div class="subject-row">
+      <div class="subject-icon">
+       ➕
+      </div>
+      <div class="subject-content">
+       <div class="subject-name" id="subject1Label">
+        Maths
+       </div>
+       <div class="subject-label">
+        Enter marks (0-100)
+       </div>
+      </div><input type="number" id="marks1" class="marks-input" min="0" max="100" placeholder="0" required>
+     </div>
+     <div class="subject-row">
+      <div class="subject-icon">
+       🔬
+      </div>
+      <div class="subject-content">
+       <div class="subject-name" id="subject2Label">
+        Science
+       </div>
+       <div class="subject-label">
+        Enter marks (0-100)
+       </div>
+      </div><input type="number" id="marks2" class="marks-input" min="0" max="100" placeholder="0" required>
+     </div>
+     <div class="subject-row">
+      <div class="subject-icon">
+       📖
+      </div>
+      <div class="subject-content">
+       <div class="subject-name" id="subject3Label">
+        English
+       </div>
+       <div class="subject-label">
+        Enter marks (0-100)
+       </div>
+      </div><input type="number" id="marks3" class="marks-input" min="0" max="100" placeholder="0" required>
+     </div>
+     <div class="subject-row">
+      <div class="subject-icon">
+       🗣️
+      </div>
+      <div class="subject-content">
+       <div class="subject-name" id="subject4Label">
+        Hindi
+       </div>
+       <div class="subject-label">
+        Enter marks (0-100)
+       </div>
+      </div><input type="number" id="marks4" class="marks-input" min="0" max="100" placeholder="0" required>
+     </div>
+     <div class="subject-row">
+      <div class="subject-icon">
+       💻
+      </div>
+      <div class="subject-content">
+       <div class="subject-name" id="subject5Label">
+        Computer
+       </div>
+       <div class="subject-label">
+        Enter marks (0-100)
+       </div>
+      </div><input type="number" id="marks5" class="marks-input" min="0" max="100" placeholder="0" required>
+     </div>
+    </div><button type="submit" class="generate-button"> <span class="button-icon">📊</span> <span id="buttonText">Generate Result</span> </button>
+   </form>
+   <div id="errorMessage" class="error-message"></div>
+   <div id="resultContainer" class="result-container">
+    <div class="result-header">
+     <div class="result-title">
+      📋 Student Result Card
+     </div>
+     <div class="result-subtitle">
+      Complete Academic Performance Report
+     </div>
+    </div>
+    <div class="result-row"><span class="result-label">👤 Student Name:</span> <span class="result-value" id="displayName"></span>
+    </div>
+    <div class="result-row"><span class="result-label">🎫 Roll Number:</span> <span class="result-value" id="displayRoll"></span>
+    </div>
+    <div class="result-row"><span class="result-label">📝 Total Marks:</span> <span class="result-value" id="displayTotal"></span>
+    </div>
+    <div class="result-row"><span class="result-label">📊 Percentage:</span> <span class="result-value" id="displayPercent"></span>
+    </div>
+    <div class="result-row"><span class="result-label">🏆 Grade:</span> <span class="result-value"><span id="displayGrade" class="grade-badge"></span></span>
+    </div>
+    <div class="result-row"><span class="result-label">✅ Status:</span> <span class="result-value" id="displayStatus"></span>
+    </div>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            main_title: "Student Result Generator",
+            student_info_heading: "Student Information",
+            subjects_heading: "Subject Marks (Out of 100)",
+            subject_1: "Maths",
+            subject_2: "Science",
+            subject_3: "English",
+            subject_4: "Hindi",
+            subject_5: "Computer",
+            button_text: "Generate Result",
+            background_color: "#667eea",
+            surface_color: "#ffffff",
+            text_color: "#333333",
+            primary_action_color: "#667eea",
+            secondary_action_color: "#10b981",
+            font_family: "Segoe UI",
+            font_size: 16
+        };
+
+        async function onConfigChange(config) {
+            const mainTitle = document.getElementById('mainTitle');
+            const studentInfoHeading = document.getElementById('studentInfoHeading');
+            const subjectsHeading = document.getElementById('subjectsHeading');
+            const subject1Label = document.getElementById('subject1Label');
+            const subject2Label = document.getElementById('subject2Label');
+            const subject3Label = document.getElementById('subject3Label');
+            const subject4Label = document.getElementById('subject4Label');
+            const subject5Label = document.getElementById('subject5Label');
+            const buttonText = document.getElementById('buttonText');
+
+            mainTitle.textContent = config.main_title || defaultConfig.main_title;
+            studentInfoHeading.textContent = config.student_info_heading || defaultConfig.student_info_heading;
+            subjectsHeading.textContent = config.subjects_heading || defaultConfig.subjects_heading;
+            subject1Label.textContent = config.subject_1 || defaultConfig.subject_1;
+            subject2Label.textContent = config.subject_2 || defaultConfig.subject_2;
+            subject3Label.textContent = config.subject_3 || defaultConfig.subject_3;
+            subject4Label.textContent = config.subject_4 || defaultConfig.subject_4;
+            subject5Label.textContent = config.subject_5 || defaultConfig.subject_5;
+            buttonText.textContent = config.button_text || defaultConfig.button_text;
+
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+            document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${primaryColor} 100%)`;
+            document.querySelector('.app-container').style.background = surfaceColor;
+            document.querySelector('.app-title').style.color = textColor;
+            
+            const sectionHeadings = document.querySelectorAll('.section-heading');
+            sectionHeadings.forEach(heading => {
+                heading.style.color = primaryColor;
+                heading.style.borderBottomColor = primaryColor;
+            });
+
+            const labels = document.querySelectorAll('.result-label, .form-label, .subject-name');
+            labels.forEach(label => label.style.color = textColor);
+
+            const resultValues = document.querySelectorAll('.result-value, .result-title');
+            resultValues.forEach(value => value.style.color = textColor);
+
+            document.querySelector('.generate-button').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${bgColor} 100%)`;
+            document.querySelector('.grade-badge').style.background = primaryColor;
+
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontSize = config.font_size || defaultConfig.font_size;
+            const baseFontStack = 'Arial, sans-serif';
+
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.querySelector('.app-title').style.fontSize = `${baseFontSize * 1.75}px`;
+            document.querySelector('.section-heading').style.fontSize = `${baseFontSize * 1.25}px`;
+            document.querySelector('.subject-name').style.fontSize = `${baseFontSize}px`;
+            document.querySelector('.generate-button').style.fontSize = `${baseFontSize * 1.125}px`;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => config.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        if (window.elementSdk) {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    }
+                },
+                fontSizeable: {
+                    get: () => config.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        if (window.elementSdk) {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["main_title", config.main_title || defaultConfig.main_title],
+                ["student_info_heading", config.student_info_heading || defaultConfig.student_info_heading],
+                ["subjects_heading", config.subjects_heading || defaultConfig.subjects_heading],
+                ["subject_1", config.subject_1 || defaultConfig.subject_1],
+                ["subject_2", config.subject_2 || defaultConfig.subject_2],
+                ["subject_3", config.subject_3 || defaultConfig.subject_3],
+                ["subject_4", config.subject_4 || defaultConfig.subject_4],
+                ["subject_5", config.subject_5 || defaultConfig.subject_5],
+                ["button_text", config.button_text || defaultConfig.button_text]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        document.getElementById('resultForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const errorMessage = document.getElementById('errorMessage');
+            const resultContainer = document.getElementById('resultContainer');
+
+            errorMessage.classList.remove('show');
+            resultContainer.classList.remove('show');
+
+            try {
+                const name = document.getElementById('studentName').value;
+                const roll = document.getElementById('rollNumber').value;
+                const m1 = parseInt(document.getElementById('marks1').value);
+                const m2 = parseInt(document.getElementById('marks2').value);
+                const m3 = parseInt(document.getElementById('marks3').value);
+                const m4 = parseInt(document.getElementById('marks4').value);
+                const m5 = parseInt(document.getElementById('marks5').value);
+
+                if (isNaN(m1) || isNaN(m2) || isNaN(m3) || isNaN(m4) || isNaN(m5)) {
+                    throw new Error('Please enter valid marks');
+                }
+
+                if (m1 < 0 || m1 > 100 || m2 < 0 || m2 > 100 || m3 < 0 || m3 > 100 || 
+                    m4 < 0 || m4 > 100 || m5 < 0 || m5 > 100) {
+                    throw new Error('Marks must be between 0 and 100');
+                }
+
+                const total = m1 + m2 + m3 + m4 + m5;
+                const percent = total / 5;
+
+                let grade, status;
+
+                if (percent >= 90) {
+                    grade = "A+";
+                    status = "PASS";
+                } else if (percent >= 75) {
+                    grade = "A";
+                    status = "PASS";
+                } else if (percent >= 60) {
+                    grade = "B";
+                    status = "PASS";
+                } else if (percent >= 40) {
+                    grade = "C";
+                    status = "PASS";
+                } else {
+                    grade = "F";
+                    status = "FAIL";
+                }
+
+                document.getElementById('displayName').textContent = name;
+                document.getElementById('displayRoll').textContent = roll;
+                document.getElementById('displayTotal').textContent = `${total} / 500`;
+                document.getElementById('displayPercent').textContent = `${percent.toFixed(2)}%`;
+                document.getElementById('displayGrade').textContent = grade;
+                
+                const statusElement = document.getElementById('displayStatus');
+                statusElement.textContent = status;
+                statusElement.className = status === "PASS" ? "result-value status-pass" : "result-value status-fail";
+
+                resultContainer.classList.add('show');
+
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                errorMessage.classList.add('show');
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b40982bd4bb3e1c',t:'MTc2Njc1MjI3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
